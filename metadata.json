@@ -1,0 +1,6 @@
+{
+  "name": "EPIC GeoSurvey",
+  "description": "Logiciel professionnel de cabinet de géomètre-expert et bureau d'études topographiques.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

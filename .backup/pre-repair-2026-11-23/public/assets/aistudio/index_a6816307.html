@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>منصة EPIC LAB</title>
+  <meta name="description" content="تحويل البيانات الجغرافية المتعددة المصادر إلى معلومات عمرانية ذكية: نظم المعلومات الجغرافية والاستشعار عن بعد والذكاء الاصطناعي الجغرافي في منصة ويب تفاعلية واحدة." />
+  <link rel="icon" href="assets/epic-icon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Sora:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+
+  <header class="site-header">
+    <a class="brand" href="#home" data-nav="home">
+      <img src="assets/epic-icon.png" alt="" width="44" height="44" />
+      <span>
+        <strong>منصة EPIC LAB</strong>
+        <small>من البيانات الجغرافية إلى معرفة عمرانية ذكية</small>
+      </span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">القائمة</button>
+    <nav id="site-nav" class="site-nav" aria-label="القائمة الرئيسية">
+      <a href="#home" data-nav="home">الرئيسية</a>
+      <a href="#platform" data-nav="platform">منصة التحليل</a>
+      <a href="#methodology" data-nav="methodology">المنهجية</a><a href="programmation.html">البرمجة العمرانية</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ============================== HOME ============================== -->
+    <section class="view" id="view-home" data-view="home">
+      <div class="hero">
+        <canvas id="hero-canvas" aria-hidden="true"></canvas>
+        <div class="hero-inner">
+          <h1>منصة EPIC LAB</h1>
+          <p class="hero-sub">من البيانات الجغرافية إلى معرفة عمرانية ذكية</p>
+          <p class="hero-text">منصة جغرافية قابلة للتوسع تجمع بين نظم المعلومات الجغرافية والاستشعار عن بعد والذكاء الاصطناعي الجغرافي، لتحويل البيانات المكانية المتفرقة ومتعددة المصادر إلى خرائط ومؤشرات وتقارير جاهزة لدعم القرار.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#platform" data-nav="platform">افتح منصة التحليل</a>
+            <a class="btn btn-ghost" href="#methodology" data-nav="methodology">اقرأ المنهجية</a>
+          </div>
+          <ul class="capabilities">
+            <li><span class="cap-icon"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z M3 12l9 4 9-4 M3 17l9 4 9-4"/></svg></span>بيانات جغرافية متعددة المصادر</li>
+            <li><span class="cap-icon cap-text">AI</span>الذكاء الاصطناعي الجغرافي والتعلم الآلي</li>
+            <li><span class="cap-icon"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></span>التحليل العمراني ودعم القرار</li>
+            <li><span class="cap-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg></span>قابلة للتطبيق على أي مدينة أو إقليم</li>
+          </ul>
+        </div>
+        <p class="hero-caption">معاينة مباشرة: شبكة تحليل بخلايا 250 م يجري تصنيفها إلى شدة بناء منخفضة ومتوسطة وعالية.</p>
+      </div>
+
+      <div class="home-body">
+        <div class="intro-grid">
+          <article class="panel">
+            <h2><svg class="h-icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1" transform="skewX(-8)"/></svg>ما هي هذه المنصة؟</h2>
+            <p>منصة EPIC LAB إطار جغرافي تفاعلي يحول البيانات المكانية المتعددة المصادر إلى معلومات عمرانية مفصلة. تحلل البنايات وشبكات الطرق والخدمات الحضرية والمؤشرات البيئية لتصنيف شدة البناء ورصد الأنماط العمرانية وإنتاج خرائط وإحصائيات جاهزة لدعم القرار.</p>
+          </article>
+          <article class="panel">
+            <h2><svg class="h-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>أهم الميزات</h2>
+            <ul class="ticks">
+              <li>دمج آلي للبيانات من مصادر متعددة</li>
+              <li>30 مؤشرا عمرانيا ومكانيا</li>
+              <li>تصنيف شدة البناء (منخفضة، متوسطة، عالية)</li>
+              <li>خرائط تفاعلية على الويب</li>
+              <li>إحصائيات وتقارير تحليلية</li>
+              <li>تحليل التغير المكاني والزمني</li>
+              <li>قابلة للتوسع والتطبيق على أي مدينة أو إقليم</li>
+            </ul>
+          </article>
+          <article class="panel">
+            <h2><svg class="h-icon" viewBox="0 0 24 24"><path d="M4 20V8M9 20V4M14 20v-9M19 20V6M2 20h20"/></svg>التطبيقات والفوائد</h2>
+            <ul class="ticks">
+              <li>رصد النمو العمراني</li>
+              <li>تحليل التجمعات العشوائية</li>
+              <li>تخطيط البنية التحتية والخدمات</li>
+              <li>التقييم البيئي</li>
+              <li>دعم صناع القرار</li>
+              <li>معلومات جغرافية محدثة</li>
+              <li>قابلة للتطبيق على أي مدينة أو إقليم</li>
+            </ul>
+          </article>
+        </div>
+
+        <section class="flow-section" aria-labelledby="flow-title">
+          <h2 id="flow-title">من البيانات إلى القرار</h2>
+          <ol class="flow">
+            <li><b>البيانات</b><span>OSM وOverture Maps وSentinel-2 وLandsat وصور عالية الدقة</span></li>
+            <li><b>فحص الجودة</b><span>إصلاح الأشكال الهندسية وإزالة التكرار وفحص الاكتمال</span></li>
+            <li><b>تحليل GeoAI</b><span>معالجة بالبكسل والتعلم الآلي</span></li>
+            <li><b>التحقق</b><span>مصفوفة الالتباس والدقة والاسترجاع ودرجة F1</span></li>
+            <li><b>المؤشرات</b><span>30 مقياسا لكل خلية 250 م</span></li>
+            <li><b>الخرائط والتقارير</b><span>خريطة تفاعلية وCSV وGeoJSON وPDF</span></li>
+            <li><b>دعم القرار</b><span>أولويات مدعومة بالأدلة</span></li>
+          </ol>
+        </section>
+
+        <section class="value-section">
+          <div>
+            <h2>ماذا تغير؟</h2>
+            <p>وصول أسهل للمعلومات المكانية، ووقت أقل في معالجتها، ونتائج تُقدم كخرائط ومؤشرات تساعد على فهم الوضع على الأرض وتحديد الأولويات والتصرف بناء على الأدلة.</p>
+            <p class="muted">أتمتة سير العمل تلغي الرقمنة اليدوية والمعالجة المتكررة والتنقل بين البرامج. وتفتح المخرجات مباشرة في ArcGIS وQGIS.</p>
+          </div>
+          <dl class="tech">
+            <dt>التقنيات</dt><dd>Python · JavaScript · HTML · CSS · Leaflet.js · Turf.js</dd>
+            <dt>مصادر البيانات</dt><dd>OpenStreetMap وOverture Maps وSentinel-2 L2A وLandsat وبصمات المستخدم</dd>
+            <dt>المخرجات</dt><dd>خرائط تفاعلية وCSV وGeoJSON وتقارير PDF</dd>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================== PLATFORM ============================== -->
+    <section class="view" id="view-platform" data-view="platform" hidden>
+      <div class="app">
+        <aside class="app-panel" aria-label="أدوات التحليل">
+          <div class="panel-scroll">
+            <section class="ctl" id="ctl-source">
+              <h2><span class="n">1</span>مصدر البيانات</h2>
+              <div class="seg" role="radiogroup" aria-label="مصدر البيانات">
+                <label id="src-live-opt"><input type="radio" name="src" value="live" checked /> OpenStreetMap مباشر</label>
+                <label><input type="radio" name="src" value="files" /> ملفاتي الخاصة</label>
+                <label><input type="radio" name="src" value="sample" /> مدينة تجريبية</label>
+              </div>
+              <p class="hint" id="src-live">تُنزَّل البنايات والطرق والخدمات والغطاء الأرضي للمنطقة التي ترسمها. المناطق الكبيرة تُجلب على بلاطات.</p>
+              <div id="src-files" hidden>
+                <p class="hint">ملفات GeoJSON أو Overpass JSON فيها البنايات والطرق والخدمات والمساحات الخضراء والمياه، في ملف واحد أو عدة ملفات. تصلح المخرجات من overpass-turbo وQGIS QuickOSM وأداة HOT Export وOverture Maps وبصمات Microsoft أو Google. المضلعات بدون وسوم تُقرأ كبنايات، والخطوط بدون وسوم تُقرأ كطرق.</p>
+                <label class="btn btn-small file-btn">إضافة ملفات البيانات<input type="file" id="data-files" accept=".geojson,.json" multiple hidden /></label>
+                <p class="hint" id="data-info"></p>
+                <label class="btn btn-small file-btn">إضافة بيانات أقدم لكشف التغير<input type="file" id="base-files" accept=".geojson,.json" multiple hidden /></label>
+                <p class="hint" id="base-info"></p>
+              </div>
+              <p class="hint" id="src-sample" hidden>مدينة اصطناعية بمساحة 9 كم² فيها نواة كثيفة ونمو ضواحي وجيب شبيه بالعشوائي وحدائق وبحيرة، مع لقطة أقدم لكشف التغير. بيانات مفتعلة للتجربة فقط.</p>
+            </section>
+
+            <section class="ctl">
+              <h2><span class="n">2</span>منطقة الدراسة</h2>
+              <form id="geocode-form" class="geocode" role="search">
+                <label for="geocode-q" class="sr-only">ابحث عن مكان</label>
+                <input id="geocode-q" type="search" placeholder="ابحث عن مدينة أو حي" autocomplete="off" />
+                <button class="btn btn-small" type="submit">بحث</button>
+              </form>
+              <div class="btn-row">
+                <button class="btn btn-small" id="draw-poly" type="button">رسم مضلع</button>
+                <button class="btn btn-small" id="draw-rect" type="button">رسم مستطيل</button>
+                <label class="btn btn-small file-btn">رفع GeoJSON<input type="file" id="aoi-file" accept=".geojson,.json" hidden /></label>
+              </div>
+              <p class="hint" id="aoi-info">ارسم منطقة الدراسة على الخريطة، أو ارفع حدودا جاهزة. حتى 60 كم² تُعالج داخل المتصفح، وتعطي المساحات من 2 إلى 15 كم² أسرع النتائج.</p>
+              <div class="btn-row"><button class="link-btn" id="demo-aoi" type="button">استعمل منطقة مثال (وسط الرياض)</button><button class="link-btn" id="extent-aoi" type="button" hidden>استعمل كامل امتداد بياناتي</button></div>
+            </section>
+
+            <section class="ctl">
+              <h2><span class="n">3</span>الإعدادات</h2>
+              <label class="field">حجم خلية التحليل
+                <select id="cell-size">
+                  <option value="100">100 م</option>
+                  <option value="250" selected>250 م (الافتراضي)</option>
+                  <option value="500">500 م</option>
+                </select>
+              </label>
+              <label class="check" id="spectral-opt"><input type="checkbox" id="opt-spectral" checked /> مؤشرا NDVI وNDBI من Sentinel-2 <span class="muted">(آخر 12 شهرا، مع إخفاء السحب)</span></label>
+              <label class="check"><input type="checkbox" id="opt-change" /> <span id="change-label">كشف التغير منذ</span></label>
+              <input type="date" id="baseline-date" value="2018-01-01" min="2008-01-01" disabled />
+              <details class="extra">
+                <summary>إضافة بصمات بنايات من مصدر آخر</summary>
+                <p class="hint">مضلعات GeoJSON من Overture Maps أو Microsoft أو Google Open Buildings. تُدمج مع OpenStreetMap وتُزال التكرارات. يمكن لخط المعالجة في المجلد <code>python/</code> تصدير بصمات Overture لمنطقتك.</p>
+                <label class="field">اسم المصدر <input type="text" id="extra-name" value="Overture Maps" /></label>
+                <label class="btn btn-small file-btn">اختر ملف GeoJSON<input type="file" id="extra-file" accept=".geojson,.json" hidden /></label>
+                <p class="hint" id="extra-info"></p>
+              </details>
+            </section>
+
+            <section class="ctl">
+              <h2><span class="n">4</span>التشغيل</h2>
+              <button class="btn btn-primary btn-block" id="run" type="button" disabled>شغّل التحليل</button>
+              <p class="status" id="status" role="status" aria-live="polite">في انتظار تحديد منطقة الدراسة.</p>
+              <ol class="steps" id="steps"></ol>
+            </section>
+
+            <section class="results" id="results" hidden>
+              <div class="tabs" role="tablist">
+                <button role="tab" aria-selected="true" data-tab="overview">نظرة عامة</button>
+                <button role="tab" data-tab="indicators">المؤشرات</button>
+                <button role="tab" data-tab="model">النموذج</button>
+                <button role="tab" data-tab="quality">الجودة</button>
+                <button role="tab" data-tab="change">التغير</button>
+                <button role="tab" data-tab="export">التصدير</button>
+              </div>
+              <div class="tab-body" id="tab-overview"></div>
+              <div class="tab-body" id="tab-indicators" hidden></div>
+              <div class="tab-body" id="tab-model" hidden></div>
+              <div class="tab-body" id="tab-quality" hidden></div>
+              <div class="tab-body" id="tab-change" hidden></div>
+              <div class="tab-body" id="tab-export" hidden></div>
+            </section>
+          </div>
+        </aside>
+        <div class="app-map">
+          <div id="map" aria-label="الخريطة التفاعلية"></div>
+          <div class="map-mode" id="map-mode" hidden>
+            <label for="mode-select">عرض</label>
+            <select id="mode-select">
+              <option value="class">شدة البناء</option>
+              <option value="prob">ثقة التنبؤ</option>
+              <option value="indicator">المؤشر المحدد</option>
+              <option value="change">التغير منذ تاريخ الأساس</option>
+              <option value="labels">تصنيفات التدريب</option>
+            </select>
+          </div>
+          <div class="legend" id="legend" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== METHODOLOGY ============================== -->
+    <section class="view" id="view-methodology" data-view="methodology" hidden>
+      <div class="doc">
+        <h1>المنهجية</h1>
+        <p class="lead">يتبع كل تحليل نفس سير العمل ذي الخمس عشرة خطوة، من الحدود التي ترسمها إلى المؤشرات التي يقرؤها صانع القرار. كل خطوة أدناه منفذة في منصة الويب، ويشغل خط معالجة Python في المستودع نفس الخطوات على مستوى إقليمي.</p>
+
+        <div class="workflow" aria-label="سير العمل المنهجي">
+          <span>منطقة الدراسة</span><span>جلب البيانات</span><span>التجميع الفسيفسائي</span><span>المعالجة الأولية</span><span>دمج البيانات وإزالة التكرار</span><span>تحليل الطرق والطيف</span><span>شبكة 250 م</span><span>30 مؤشرا</span><span>الحقيقة الأرضية</span><span>التدريب والتحقق</span><span>التنبؤ بـ GeoAI</span><span>كشف التغير</span><span>الخريطة التفاعلية</span><span>التصدير</span><span>دعم القرار</span>
+        </div>
+
+        <ol class="method">
+          <li><h3>منطقة الدراسة (AOI)</h3><p>يحدد المستخدم منطقة الدراسة مباشرة على الخريطة التفاعلية. تصبح هذه المنطقة الحد المكاني لجلب البيانات ومعالجتها وتحليلها والتنبؤ. استعمال المضلع الفعلي بدل المستطيل المحيط به فقط يمنع المناطق الخارجة عن حدود الدراسة من التأثير على حسابات المساحة والكثافة والتغطية.</p></li>
+          <li><h3>جلب البيانات من مصادر متعددة</h3><p>تدمج المنصة صور Sentinel-2 والصور عالية الدقة عند توفرها وOpenStreetMap وبصمات بنايات Overture Maps وشبكات الطرق وطبقات مساندة. التكامل بين المصادر يقلل الاعتماد على مجموعة بيانات واحدة ويحسن الاكتمال في مواقع مختلفة. في المتصفح يُستعلم OpenStreetMap مباشرة عبر Overpass API، بما في ذلك اللقطات التاريخية.</p></li>
+          <li><h3>اختيار صور الأقمار الصناعية والتجميع الفسيفسائي</h3><p>تُختار مشاهد Sentinel-2 L2A حسب الفترة الزمنية والتغطية المكانية ونسبة السحب من فهرس Earth Search STAC. إذا امتدت منطقة الدراسة على أكثر من مشهد، يؤخذ في كل موقع أقل البكسلات سحابا وصلاحية، فتحصل على تغطية متصلة تضمن مؤشرات متسقة وتحليلا زمنيا.</p></li>
+          <li><h3>المعالجة الأولية للبيانات الجغرافية</h3><p>تُقص المدخلات على حدود منطقة الدراسة، وتُوحد الإحداثيات، وتُخفى السحب والظلال باستعمال طبقة تصنيف المشهد، وتُفحص الأشكال الهندسية: تُغلق الحلقات وتُزال النقاط المكررة وتُصلح البصمات المتقاطعة مع نفسها. هذا يمنع تسرب تناقضات البيانات المصدرية إلى تحليل GeoAI.</p></li>
+          <li><h3>دمج بيانات البنايات وإزالة التكرار</h3><p>تُدمج البصمات من عدة مصادر، وتُستعمل العلاقات المكانية والهندسية لكشف التكرارات: تتطابق بصمتان عندما تكون نسبة التقاطع إلى الاتحاد 0.5 على الأقل، أو عندما تقع إحداهما داخل الأخرى وتغطي معظمها. تتم إزالة التكرار قبل استخراج الخصائص لأن التكرارات تضخم عدد البنايات والكثافة والمساحة المبنية والتغطية.</p></li>
+          <li><h3>معالجة شبكة الطرق</h3><p>تُعالج الطرق داخل منطقة الدراسة لاستخراج طول الطرق وكثافتها والتقاطعات وحصة الطرق الرئيسية والمسافة لأقرب طريق رئيسي. تكمل الطرق مورفولوجيا البنايات بوصف إمكانية الوصول وبنية النسيج العمراني.</p></li>
+          <li><h3>التحليل الطيفي</h3><p>تُشتق المؤشرات الطيفية مثل NDVI وNDBI من النطاقات الحمراء وتحت الحمراء القريبة وتحت الحمراء قصيرة الموجة. تصف متجهات البنايات الهندسة العمرانية، وتضيف المعلومات الطيفية أدلة على الغطاء النباتي والأسطح المبنية والغطاء الأرضي.</p></li>
+          <li><h3>إنشاء الشبكة المكانية</h3><p>تُقسم منطقة الدراسة إلى خلايا تحليل منتظمة بحجم 250 × 250 م محاذاة لأصل ثابت، فيقع نفس المكان دائما في نفس الخلية عبر التشغيلات والتواريخ. توفر الشبكة المتسقة وحدات مكانية قابلة للمقارنة وتوازن بين التفاصيل المحلية وكفاءة الحساب. يمكن تغيير حجم الخلية إلى 100 م أو 500 م.</p></li>
+          <li><h3>هندسة الخصائص</h3><p>تُحسب ثلاثون مؤشرا عمرانيا وجغرافيا لكل خلية، تغطي مورفولوجيا البنايات والكثافة والتغطية والطرق والتوزيع المكاني والخدمات والغطاء النباتي والمياه والاستجابة الطيفية. وتحول هذه المؤشرات بيانات نظم المعلومات الجغرافية والاستشعار عن بعد المتنوعة إلى خصائص منظمة للتعلم الآلي.</p></li>
+          <li><h3>الحقيقة الأرضية وبيانات التدريب</h3><p>تُعطى الخلايا الممثلة تصنيفات مرجعية لشدة البناء: منخفضة أو متوسطة أو عالية. تُولد التصنيفات الأولية آليا من التغطية وكثافة البنايات ومعامل مساحة الطوابق وكثافة الطرق، مع الاحتفاظ بالخلايا الأوضح فقط. هي نقطة انطلاق وليست حقيقة أرضية نهائية: يراجعها المستخدمون على الخريطة ويمكنهم إعادة تصنيف أي خلية قبل إعادة التدريب.</p></li>
+          <li><h3>تدريب Random Forest والتحقق</h3><p>يُدرب Random Forest من 100 شجرة على المؤشرات المستخرجة، مع الاحتفاظ بنسبة 30% من البيانات للتحقق بتقسيم طبقي 70/30. يُقاس الأداء بمصفوفة الالتباس والدقة الإجمالية ومعامل كابا لكوهين، والدقة والاسترجاع ودرجة F1 لكل فئة. يناسب Random Forest المتغيرات الجغرافية المنظمة والعلاقات غير الخطية وتفاعلات الخصائص.</p></li>
+          <li><h3>التنبؤ المكاني بـ GeoAI</h3><p>يُطبق النموذج المدرب على كل خلية تحليل للتنبؤ بشدة البناء: منخفضة أو متوسطة أو عالية. تُعرض نسبة الأشجار التي صوتت للفئة الفائزة كقيمة ثقة، فيتحول ناتج التعلم الآلي إلى معرفة عمرانية صريحة مكانيا.</p></li>
+          <li><h3>كشف التغير</h3><p>تُطبق نفس الشبكة ونفس النموذج على لقطة أقدم من البيانات. تُصنف الخلايا كمكثفة أو متراجعة أو مستقرة أو مستحدثة، إلى جانب التغير في عدد البنايات والمساحة المبنية وطول الطرق.</p></li>
+          <li><h3>الخرائط التفاعلية والتصدير</h3><p>تُستكشف النتائج كطبقات خرائط: الشدة والثقة وأي من المؤشرات الثلاثين والتغير وتصنيفات التدريب. يمكن تصدير كل شيء بصيغة CSV وGeoJSON لاستعمالها في ArcGIS وQGIS، وكتقرير PDF.</p></li>
+          <li><h3>دعم القرار</h3><p>تلخص المنصة أين تكون الشدة أعلى، وأين تبعد المناطق الكثيفة عن الخدمات الصحية والتعليمية، وأين يحدث النمو، وأين تبدو البيانات المصدرية ناقصة، فتقوم الأولويات على الأدلة وليس على الافتراض.</p></li>
+        </ol>
+
+        <h2>المؤشرات الثلاثون</h2>
+        <div id="indicator-catalogue" class="catalogue"></div>
+
+        <h2>حدود يجب معرفتها</h2>
+        <ul class="plain">
+          <li>النتائج مرتبطة باكتمال البيانات المصدرية. حيث يكون OpenStreetMap ضعيف التغطية أضف بصمات من مصدر آخر، والخلايا التي فيها طرق بدون بنايات يُشار إليها.</li>
+          <li>التصنيفات الأولية التلقائية تأتي من أربعة مؤشرات، فدرجات التحقق تقيس الاتفاق مع هذه القواعد إلى أن تضيف تصنيفات يدوية.</li>
+          <li>عدد طوابق البنايات غالبا ما يكون غائبا في OpenStreetMap، فيُفترض طابق واحد عند غياب القيمة، وهذا يقلل من معامل مساحة الطوابق في الأحياء العالية.</li>
+          <li>اللقطات التاريخية تبين ما كان مرسوما في ذلك التاريخ وليس بالضرورة ما كان مبنيا، فقد تبالغ التواريخ القديمة في تقدير النمو.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>منصة EPIC LAB · بيانات الخريطة © مساهمو OpenStreetMap (ODbL) · تحتوي على بيانات Copernicus Sentinel معدلة · الصور © Esri</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Turf.js/6.5.0/turf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/sources.js"></script>
+  <script src="js/quality.js"></script>
+  <script src="js/features.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/pipeline.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/sample.js"></script>
+  <script src="js/hero.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+@import "tailwindcss";
+
+body {
+  font-family: 'Cairo', 'Noto Sans Arabic', 'KacstOne', 'DejaVu Sans', 'Liberation Sans', system-ui, -apple-system, sans-serif;
+}
+
+[dir="rtl"] {
+  text-align: right;
+}
+
+[dir="ltr"] {
+  text-align: left;
+}

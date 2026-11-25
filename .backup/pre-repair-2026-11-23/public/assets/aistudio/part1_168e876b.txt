@@ -1,0 +1,270 @@
+/* UI controller: navigation, map, controls, results and exports. */
+(function () {
+  const G = window.GeoAI;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const F = G.Report.fmt;
+  const CLS = G.CONFIG.classes, CC = G.CONFIG.classColors;
+  const IND = Object.fromEntries(G.INDICATORS.map((d) => [d.key, d]));
+
+  const ARTIFACT = window.GEOAI_ENV === 'artifact'; // sandboxed build: no outside network
+  const app = { map: null, aoi: null, aoiLayer: null, state: null, layers: {}, mode: 'class', indicator: 'coverage_ratio', extra: null, charts: {}, heroShown: false, source: ARTIFACT ? 'sample' : 'live', userData: null, baseData: null };
+
+  /* ============================== navigation ============================== */
+  function route() {
+    const v = (location.hash || (ARTIFACT ? '#platform' : '#home')).slice(1);
+    if (!['home', 'platform', 'methodology'].includes(v)) { if (!$('.view:not([hidden])')) location.hash = '#home'; return; } // ignore '#close' etc.
+    const view = v;
+    $$('.view').forEach((s) => (s.hidden = s.dataset.view !== view));
+    $$('.site-nav a').forEach((a) => a.setAttribute('aria-current', a.dataset.nav === view ? 'page' : 'false'));
+    document.body.classList.toggle('on-platform', view === 'platform');
+    $('#site-nav').classList.remove('open');
+    $('.nav-toggle').setAttribute('aria-expanded', 'false');
+    if (view === 'platform') {
+      initMap();
+      if (ARTIFACT && !app.autoRan && app.source === 'sample') { app.autoRan = true; setTimeout(() => $('#run').click(), 300); } // open in a working state
+      setTimeout(() => { app.map.invalidateSize(); if (app.aoiLayer && !app.state) app.map.fitBounds(app.aoiLayer.getBounds(), { padding: [30, 30] }); }, 50);
+    }
+    if (view === 'home' && !app.heroShown && window.GeoAIHero) { app.heroShown = true; window.GeoAIHero.replay(); }
+    if (view !== 'platform') window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  $('.nav-toggle').addEventListener('click', (e) => {
+    const open = $('#site-nav').classList.toggle('open');
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+  });
+
+  /* indicator catalogue on the methodology page */
+  $('#indicator-catalogue').innerHTML = Object.entries(G.GROUPS).map(([g, name]) => {
+    const items = G.INDICATORS.map((d, i) => [d, i]).filter(([d]) => d.group === g);
+    return `<section><h3>${name}</h3><ol start="${items[0][1] + 1}">${items.map(([d]) => `<li>${d.label}${d.unit && !d.pct ? ` <span class="muted">(${d.unit})</span>` : ''}</li>`).join('')}</ol></section>`;
+  }).join('');
+
+  /* ============================== map ============================== */
+  function initMap() {
+    if (app.map) return;
+    const map = (app.map = L.map('map', { zoomControl: true, preferCanvas: true }).setView([24.69, 46.68], 12));
+    const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' });
+    const light = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 20, attribution: '© OpenStreetMap contributors © CARTO' });
+    const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery © Esri, Maxar, Earthstar Geographics' });
+    if (!ARTIFACT) light.addTo(map);
+    app.baseLayers = ARTIFACT ? {} : { 'Light map': light, 'OpenStreetMap': osm, 'Satellite imagery': sat };
+    app.layerControl = L.control.layers(app.baseLayers, {}, { collapsed: true }).addTo(map);
+    L.control.scale({ imperial: false }).addTo(map);
+
+    app.drawn = new L.FeatureGroup().addTo(map);
+    map.on(L.Draw.Event.CREATED, (e) => { setAoi(e.layer.toGeoJSON()); });
+    const shape = { color: '#1F7AE0', weight: 2, fillOpacity: 0.05 };
+    $('#draw-poly').onclick = () => new L.Draw.Polygon(map, { shapeOptions: shape, showArea: true, allowIntersection: false }).enable();
+    $('#draw-rect').onclick = () => new L.Draw.Rectangle(map, { shapeOptions: shape }).enable();
+
+    // cell lookup by position: independent of layer order and renderer
+    map.on('click', (e) => {
+      const st = app.state;
+      if (!st || !app.layers.cells || !map.hasLayer(app.layers.cells)) return;
+      const id = st.grid.cellIdAt(e.latlng.lng, e.latlng.lat);
+      const c = st.cur.cells.find((x) => x.id === id);
+      if (c && st.grid.insideAoi(c, e.latlng.lng, e.latlng.lat)) L.popup({ maxWidth: 300 }).setLatLng(e.latlng).setContent(popupHtml(c)).openOn(map);
+    });
+    map.on('popupopen', (e) => {
+      const el = e.popup.getElement();
+      $$('[data-label]', el).forEach((b) => b.addEventListener('click', () => setLabel(b.dataset.cell, b.dataset.label)));
+    });
+  }
+
+  function setAoi(feature, fit = true) {
+    let f = feature.type === 'FeatureCollection' ? feature.features.find((x) => x.geometry && /Polygon/.test(x.geometry.type)) : feature;
+    if (f && f.type !== 'Feature') f = turf.feature(f);
+    if (!f || !/Polygon/.test(f.geometry.type)) { status('That file has no polygon to use as an area of interest.', true); return; }
+    if (f.geometry.type === 'MultiPolygon' && f.geometry.coordinates.length > 1) {
+      // keep the largest part: the Overpass poly filter takes one ring
+      const parts = f.geometry.coordinates.map((c) => turf.polygon(c)).sort((a, b) => turf.area(b) - turf.area(a));
+      f = parts[0];
+      status('Multi-part boundary: the largest part is used.');
+    } else if (f.geometry.type === 'MultiPolygon') f = turf.polygon(f.geometry.coordinates[0]);
+    app.aoi = f;
+    app.drawn.clearLayers();
+    app.aoiLayer = L.geoJSON(f, { style: { color: '#071528', weight: 2.5, fill: false, dashArray: '6 4' } }).addTo(app.drawn);
+    if (fit) app.map.fitBounds(app.aoiLayer.getBounds(), { padding: [30, 30] });
+    const km2 = turf.area(f) / 1e6;
+    const tooBig = km2 > G.CONFIG.maxAoiKm2;
+    $('#aoi-info').innerHTML = `Area: <b>${F(km2, 2)} km²</b> · about ${F(km2 * 1e6 / (+$('#cell-size').value) ** 2, 0)} cells.` +
+      (tooBig ? ` <span style="color:var(--high)">Larger than ${G.CONFIG.maxAoiKm2} km²: draw a smaller area or use the Python pipeline.</span>` : km2 > G.CONFIG.warnAoiKm2 ? ' Large areas can take a few minutes.' : '');
+    $('#run').disabled = tooBig;
+    if (!tooBig) status('Ready. Choose settings and run the analysis.');
+  }
+
+  /* ---------------- data source ---------------- */
+  function setSource(src) {
+    if (app.source === 'sample' && src !== 'sample' && app.aoi) { app.aoi = null; app.drawn && app.drawn.clearLayers(); app.aoiLayer = null; $('#run').disabled = true; $('#aoi-info').textContent = 'Draw the study area on the map, or use the full extent of your data.'; }
+    app.source = src;
+    $$('input[name=src]').forEach((r) => (r.checked = r.value === src));
+    $('#src-live').hidden = src !== 'live';
+    $('#src-files').hidden = src !== 'files';
+    $('#src-sample').hidden = src !== 'sample';
+    $('#spectral-opt').hidden = ARTIFACT || src !== 'live';
+    $('#geocode-form').hidden = ARTIFACT;
+    $('#src-live-opt').hidden = ARTIFACT;
+    $('#demo-aoi').hidden = src !== 'live';
+    $('#extent-aoi').hidden = src !== 'files' || !app.userData;
+    $('#change-label').textContent = src === 'live' ? 'Change detection since' : 'Change detection against the earlier data, dated';
+    if (src === 'sample') {
+      initMap();
+      $('#opt-change').checked = true; $('#baseline-date').disabled = false; $('#baseline-date').value = '2018-01-01';
+      setAoi(G.Sample.aoi());
+      showDataPreview(G.Sample.current());
+    } else if (src === 'files' && app.userData) { showDataPreview(app.userData); }
+    else clearPreview();
+  }
+  $$('input[name=src]').forEach((r) => (r.onchange = () => setSource(r.value)));
+
+  function clearPreview() { if (app.preview) { app.map.removeLayer(app.preview); app.preview = null; } }
+  function showDataPreview(d) {
+    initMap(); clearPreview();
+    const feats = d.buildings.slice(0, 30000).concat(d.roads);
+    app.preview = L.geoJSON({ type: 'FeatureCollection', features: feats.map((f) => ({ type: 'Feature', properties: {}, geometry: f.geometry })) }, { style: (f) => (f.geometry.type === 'Polygon' ? { color: '#5A6B7F', weight: 0.4, fillColor: '#5A6B7F', fillOpacity: 0.35 } : { color: '#8FA6C2', weight: 1 }), interactive: false }).addTo(app.map);
+  }
+  function describe(d) { return `${d.buildings.length.toLocaleString()} buildings, ${d.roads.length.toLocaleString()} roads, ${d.amenities.length.toLocaleString()} services, ${(d.green.length + d.water.length).toLocaleString()} green and water areas`; }
+  async function readFiles(files) {
+    let data = null;
+    for (const f of files) data = G.Sources.mergeData(data, G.Sources.parseUserData(JSON.parse(await f.text()), f.name.replace(/\.(geo)?json$/i, '')));
+    return data;
+  }
+  $('#data-files').onchange = async (e) => {
+    const files = [...e.target.files]; if (!files.length) return;
+    try {
+      const d = await readFiles(files);
+      if (!d.buildings.length && !d.roads.length) throw new Error('no buildings or roads were found in the file');
+      app.userData = G.Sources.mergeData(app.userData, d);
+      $('#data-info').textContent = 'Loaded ' + describe(app.userData) + '.';
+      showDataPreview(app.userData);
+      $('#extent-aoi').hidden = false;
+      const ext = turf.bboxPolygon(turf.bbox(turf.featureCollection(app.userData.buildings.concat(app.userData.roads))));
+      if (!app.aoi || !turf.booleanIntersects(app.aoi, ext)) setAoi(ext); // the area must cover the data
+      else app.map.fitBounds(L.geoJSON(ext).getBounds(), { padding: [30, 30] });
+    } catch (err) { $('#data-info').textContent = 'Could not read that file: ' + err.message + '.'; }
+    e.target.value = '';
+  };
+  $('#base-files').onchange = async (e) => {
+    const files = [...e.target.files]; if (!files.length) return;
+    try {
+      app.baseData = G.Sources.mergeData(app.baseData, await readFiles(files));
+      $('#base-info').textContent = 'Earlier data: ' + describe(app.baseData) + '.';
+      $('#opt-change').checked = true; $('#baseline-date').disabled = false;
+    } catch (err) { $('#base-info').textContent = 'Could not read that file: ' + err.message + '.'; }
+    e.target.value = '';
+  };
+  $('#extent-aoi').onclick = () => app.userData && setAoi(turf.bboxPolygon(turf.bbox(turf.featureCollection(app.userData.buildings.concat(app.userData.roads)))));
+
+  $('#demo-aoi').onclick = () => { initMap(); setAoi(turf.bboxPolygon([46.662, 24.682, 46.694, 24.708])); };
+  $('#cell-size').onchange = () => app.aoi && setAoi(app.aoi, false);
+  $('#opt-change').onchange = (e) => ($('#baseline-date').disabled = !e.target.checked);
+  $('#baseline-date').max = new Date(Date.now() - 86400000 * 180).toISOString().slice(0, 10);
+
+  $('#aoi-file').onchange = async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    try { setAoi(JSON.parse(await file.text())); } catch (err) { status('Could not read the file: ' + err.message, true); }
+    e.target.value = '';
+  };
+  $('#extra-file').onchange = async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const name = $('#extra-name').value.trim() || 'External';
+      const feats = G.Sources.parseBuildingUpload(JSON.parse(await file.text()), name);
+      if (!feats.length) throw new Error('no polygons found');
+      app.extra = { name, features: feats };
+      $('#extra-info').textContent = `${feats.length.toLocaleString()} footprints from ${name} will be fused with OpenStreetMap.`;
+    } catch (err) { app.extra = null; $('#extra-info').textContent = 'Could not use that file: ' + err.message; }
+    e.target.value = '';
+  };
+
+  $('#geocode-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const q = $('#geocode-q').value.trim(); if (!q) return;
+    initMap();
+    try {
+      const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q));
+      const j = await r.json();
+      if (!j.length) { status('No place found for "' + q + '".', true); return; }
+      const b = j[0].boundingbox.map(Number);
+      app.map.fitBounds([[b[0], b[2]], [b[1], b[3]]]);
+      status('Found ' + j[0].display_name.split(',').slice(0, 2).join(',') + '. Now draw the study area.');
+    } catch (err) { status('Place search is unavailable right now.', true); }
+  };
+
+  /* ============================== run ============================== */
+  function status(msg, err) { const s = $('#status'); s.textContent = msg; s.classList.toggle('error', !!err); }
+  function renderSteps() { $('#steps').innerHTML = G.STEPS.map((s, i) => `<li data-step="${i}">${s}</li>`).join(''); }
+  function step(i, st) { const li = $(`#steps [data-step="${i}"]`); if (li) li.className = st; }
+
+  $('#run').onclick = async () => {
+    if (!app.aoi) return;
+    const btn = $('#run');
+    btn.disabled = true; btn.textContent = 'Running…';
+    renderSteps(); $('#results').hidden = true;
+    clearResultLayers();
+    const wantChange = $('#opt-change').checked;
+    const opts = {
+      cellSize: +$('#cell-size').value,
+      spectral: !ARTIFACT && app.source === 'live' && $('#opt-spectral').checked,
+      baselineDate: wantChange ? $('#baseline-date').value || 'earlier data' : null,
+      extraSets: app.extra ? [app.extra] : []
+    };
+    if (app.source === 'sample') {
+      opts.data = G.Sample.current();
+      if (wantChange) opts.baseData = G.Sample.baseline();
+    } else if (app.source === 'files') {
+      if (!app.userData) { status('Add your data files first, or switch the data source.', true); btn.disabled = false; btn.textContent = 'Run analysis'; return; }
+      opts.data = app.userData;
+      if (wantChange) {
+        if (!app.baseData) { status('Add earlier data files for change detection, or turn change detection off.', true); btn.disabled = false; btn.textContent = 'Run analysis'; return; }
+        opts.baseData = app.baseData;
+      }
+    }
+    clearPreview();
+    try {
+      const t0 = performance.now();
+      app.state = await G.Pipeline.run(app.aoi, opts, { status, step });
+      [12, 13, 14].forEach((i) => step(i, 'done'));
+      status(`Done in ${F((performance.now() - t0) / 1000, 1)} s. Click any cell for its indicators.`);
+      $('#mode-select').querySelector('[value="change"]').disabled = !app.state.change;
+      drawResults();
+      renderResults();
+    } catch (err) {
+      console.error(err);
+      status(err.message || String(err), true);
+      $$('#steps li.active').forEach((li) => (li.className = ''));
+    } finally {
+      btn.disabled = false; btn.textContent = 'Run analysis';
+    }
+  };
+
+  /* ============================== map layers ============================== */
+  function clearResultLayers() {
+    for (const k in app.layers) { app.map.removeLayer(app.layers[k]); app.layerControl.removeLayer(app.layers[k]); }
+    app.layers = {};
+    $('#map-mode').hidden = true; $('#legend').hidden = true;
+  }
+
+  function quantileBreaks(values, n) {
+    const s = values.filter((v) => v != null && isFinite(v)).sort((a, b) => a - b);
+    if (!s.length) return [];
+    return Array.from({ length: n - 1 }, (_, i) => s[Math.floor(((i + 1) / n) * (s.length - 1))]);
+  }
+  const BLUES = ['#E3EEF9', '#B4D2F0', '#75ADE3', '#2F7FCF', '#0C4A8C'];
+  const CHANGE = { intensified: '#B8233A', new_development: '#6A4BC4', declined: '#1F7AE0', stable: '#C9D3DE' };
+  const CHANGE_LABEL = { intensified: 'Intensified', new_development: 'New development', declined: 'Declined', stable: 'Stable' };
+
+  function styleFor(c) {
+    const base = { weight: 0.6, color: '#ffffff', fillOpacity: 0.72 };
+    switch (app.mode) {
+      case 'prob': {
+        const i = Math.min(4, Math.floor(((c.prob - 0.34) / 0.66) * 5));
+        return { ...base, fillColor: BLUES[Math.max(0, i)] };
+      }
+      case 'indicator': {
+        const v = c.ind[app.indicator];
+        if (v == null) return { ...base, fillColor: '#E8ECF1', fillOpacity: 0.4 };
+        const k = app.breaks.findIndex((b) => v <= b);
+        return { ...base, fillColor: BLUES[k === -1 ? BLUES.length - 1 : k] };
+      }
